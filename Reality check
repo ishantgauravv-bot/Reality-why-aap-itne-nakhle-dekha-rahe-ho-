@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Display Website</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        h1 {
+            color: #333;
+        }
+        #video {
+            width: 100%;
+            max-width: 400px;
+            border: 2px solid #333;
+            border-radius: 10px;
+        }
+        #canvas {
+            display: none;
+            width: 100%;
+            max-width: 400px;
+            border: 2px solid #333;
+            border-radius: 10px;
+        }
+        p {
+            font-size: 18px;
+            color: #666;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h1>Camera Display Website</h1>
+    <p>Allow camera access to start the demo.</p>
+    <video id="video" autoplay muted></video>
+    <canvas id="canvas"></canvas>
+    <p id="status">Initializing...</p>
+    <button id="restart">Restart Demo</button>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const status = document.getElementById('status');
+        const restartBtn = document.getElementById('restart');
+
+        // Function to draw the image of a paper with 'Aishwarya'
+        function drawPaperImage() {
+            // Set canvas size to match video for consistency
+            canvas.width = video.videoWidth || 400;
+            canvas.height = video.videoHeight || 300;
+
+            // Draw a white background (paper)
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Add a subtle border to mimic paper
+            ctx.strokeStyle = '#cccccc';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+
+            // Draw the text 'Aishwarya' in the center
+            ctx.fillStyle = '#000000';
+            ctx.font = 'bold 48px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Aishwarya ho na aap isliye', canvas.width / 2, canvas.height / 2);
+        }
+
+        // Function to start the camera demo
+        function startDemo() {
+            status.textContent = 'Initializing...';
+            video.style.display = 'block';
+            canvas.style.display = 'none';
+
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } })
+                .then(stream => {
+                    video.srcObject = stream;
+                    video.play();
+                    status.textContent = 'Camera active. Waiting 3 seconds...';
+
+                    // Wait 3 seconds, then hide video and show the canvas image
+                    setTimeout(() => {
+                        video.style.display = 'none';
+                        canvas.style.display = 'block';
+                        drawPaperImage();
+                        status.textContent = 'Image displayed!';
+                        // Stop the camera stream
+                        stream.getTracks().forEach(track => track.stop());
+                    }, 3000);
+                })
+                .catch(err => {
+                    console.error('Error accessing camera:', err);
+                    status.textContent = 'Camera access denied or not available. Please check permissions.';
+                });
+        }
+
+        // Start demo on page load
+        startDemo();
+
+        // Restart button event
+        restartBtn.addEventListener('click', startDemo);
+    </script>
+</body>
+</html>
